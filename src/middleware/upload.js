@@ -6,11 +6,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Robust root uploads directory
-export const UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads');
-if (!fs.existsSync(UPLOADS_ROOT)) {
-  fs.mkdirSync(UPLOADS_ROOT, { recursive: true });
-}
+import { UPLOADS_ROOT } from '../utils/fileStorage.js';
 
 export const ALLOWED_FOLDERS = [
   'hero',
@@ -81,8 +77,8 @@ const fileFilter = (req, file, cb) => {
   const isImageMime = allowedImageMimes.includes(file.mimetype);
   const isVideoMime = allowedVideoMimes.includes(file.mimetype) || ['.mp4', '.webm', '.mov'].includes(ext);
 
-  // Products and Hero folders support both high-res still images and videos
-  if (folder === 'products' || folder === 'hero') {
+  // Products, Hero, and CMS folders support both high-res still images and videos
+  if (folder === 'products' || folder === 'hero' || folder === 'cms') {
     if (isImageMime || isVideoMime) {
       return cb(null, true);
     }

@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
   name: {
     type: String,
     trim: true,
-    default: 'Vantero Member'
+    default: 'Vaylora Member'
   },
   phone: {
     type: String,

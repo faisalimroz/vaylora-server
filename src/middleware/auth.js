@@ -9,12 +9,18 @@ export const getCookieOptions = () => ({
   path: '/'
 });
 
+export const clearAuthCookies = (res) => {
+  const opts = getCookieOptions();
+  res.clearCookie('vaylora_token', opts);
+  res.clearCookie('vantero_token', opts);
+};
+
 /**
  * Authenticate incoming request using HttpOnly cookie or Authorization header
  */
 export const authenticateToken = async (req, res, next) => {
   try {
-    let token = req.cookies?.vantero_token;
+    let token = req.cookies?.vaylora_token || req.cookies?.vantero_token;
 
     if (!token && req.headers.authorization?.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
@@ -31,7 +37,7 @@ export const authenticateToken = async (req, res, next) => {
     const user = await User.findById(decoded.userId);
 
     if (!user) {
-      res.clearCookie('vantero_token', getCookieOptions());
+      clearAuthCookies(res);
       return res.status(401).json({
         success: false,
         message: 'User session no longer valid. Please log in again.'
@@ -42,7 +48,7 @@ export const authenticateToken = async (req, res, next) => {
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
-      res.clearCookie('vantero_token', getCookieOptions());
+      clearAuthCookies(res);
       return res.status(401).json({
         success: false,
         message: 'Session expired. Please log in again.'
@@ -62,18 +68,19 @@ export const requireAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({
       success: false,
-      message: 'Access restricted to Vantero Administrators only.'
+      message: 'Access restricted to Vaylora Administrators only.'
     });
   }
   next();
 };
 
 /**
- * Optional authentication: attaches user if token valid, does not reject if absent
+ * Optional authentication: attaches user if token valid, does not reject if absent.
+ * Guaranteed to set req.user = null if unauthenticated or invalid token.
  */
 export const optionalAuth = async (req, res, next) => {
   try {
-    let token = req.cookies?.vantero_token;
+    let token = req.cookies?.vaylora_token || req.cookies?.vantero_token;
     if (!token && req.headers.authorization?.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
     }

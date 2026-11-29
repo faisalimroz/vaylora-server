@@ -1,5 +1,6 @@
 import path from 'path';
-import { deleteLocalFile } from '../utils/fileStorage.js';
+import fs from 'fs';
+import { deleteLocalFile, PUBLIC_UPLOADS_ROOT } from '../utils/fileStorage.js';
 
 export const uploadSingleImage = async (req, res, next) => {
   try {
@@ -11,6 +12,20 @@ export const uploadSingleImage = async (req, res, next) => {
     const filename = req.file.filename;
     const relativeUrl = `/uploads/${folder}/${filename}`;
     const publicId = `${folder}/${filename}`;
+
+    // Mirror to public/uploads folder for direct public static serving
+    try {
+      const publicUploadDir = path.join(PUBLIC_UPLOADS_ROOT, folder);
+      if (!fs.existsSync(publicUploadDir)) {
+        fs.mkdirSync(publicUploadDir, { recursive: true });
+      }
+      const publicPath = path.join(publicUploadDir, filename);
+      if (!fs.existsSync(publicPath) && fs.existsSync(req.file.path)) {
+        fs.copyFileSync(req.file.path, publicPath);
+      }
+    } catch (e) {
+      console.warn('[Upload] Note syncing to public/uploads:', e.message);
+    }
 
     const ext = path.extname(filename).toLowerCase();
     const isVideo =
@@ -80,6 +95,20 @@ export const uploadMultipleImages = async (req, res, next) => {
       const isVideo =
         file.mimetype?.startsWith('video/') ||
         ['.mp4', '.webm', '.mov'].includes(ext);
+
+      // Mirror to public/uploads
+      try {
+        const publicUploadDir = path.join(PUBLIC_UPLOADS_ROOT, folder);
+        if (!fs.existsSync(publicUploadDir)) {
+          fs.mkdirSync(publicUploadDir, { recursive: true });
+        }
+        const publicPath = path.join(publicUploadDir, file.filename);
+        if (!fs.existsSync(publicPath) && fs.existsSync(file.path)) {
+          fs.copyFileSync(file.path, publicPath);
+        }
+      } catch (e) {
+        console.warn('[Upload] Note syncing multiple files to public/uploads:', e.message);
+      }
 
       return {
         url: `/uploads/${folder}/${file.filename}`,

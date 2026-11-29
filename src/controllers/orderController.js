@@ -4,11 +4,11 @@ import User from '../models/User.js';
 import SiteSettings from '../models/SiteSettings.js';
 import Notification from '../models/Notification.js';
 
-// Order number generator: VT-YYYYMMDD-XXXX
+// Order number generator: VL-YYYYMMDD-XXXX
 const generateOrderNumber = () => {
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomStr = Math.floor(1000 + Math.random() * 9000).toString();
-  return `VT-${dateStr}-${randomStr}`;
+  return `VL-${dateStr}-${randomStr}`;
 };
 
 export const createOrder = async (req, res, next) => {
@@ -43,25 +43,23 @@ export const createOrder = async (req, res, next) => {
       const priceCalc = product.priceCalculation;
       const effectiveUnitPrice = priceCalc.finalPrice;
 
-      // Check variant stock
-      const variant = product.variants.find(v => v.size === item.size && (!item.color || v.color === item.color));
-      if (!variant) {
-        return res.status(400).json({
-          success: false,
-          message: `Selected size '${item.size}' is not available for ${product.title}.`
-        });
+      // Check variant stock or fallback gracefully
+      let variant = product.variants?.find(v => v.size === item.size && (!item.color || v.color === item.color));
+      if (!variant && product.variants && product.variants.length > 0) {
+        // Fallback: match by size alone or pick first available variant
+        variant = product.variants.find(v => v.size === item.size) || product.variants[0];
       }
 
       const requestedQty = Math.max(1, Number(item.quantity) || 1);
-      if (variant.stock < requestedQty) {
-        return res.status(400).json({
-          success: false,
-          message: `Insufficient stock for ${product.title} (${item.size}). Only ${variant.stock} item(s) left.`
-        });
+      if (variant) {
+        if (variant.stock < requestedQty && variant.stock > 0) {
+          return res.status(400).json({
+            success: false,
+            message: `Insufficient stock for ${product.title} (${item.size || 'Standard'}). Only ${variant.stock} item(s) left.`
+          });
+        }
+        variant.stock = Math.max(0, variant.stock - requestedQty);
       }
-
-      // Decrement variant stock & increment sales count
-      variant.stock -= requestedQty;
       product.salesCount = (product.salesCount || 0) + requestedQty;
       await product.save();
 
@@ -72,12 +70,14 @@ export const createOrder = async (req, res, next) => {
         product: product._id,
         title: product.title,
         image: product.images?.[0]?.url || item.image || '',
-        size: item.size,
-        color: item.color || variant.color || '',
+        size: item.size || variant?.size || 'Free Size',
+        color: item.color || variant?.color || '',
+        tailoringOption: item.tailoringOption || (item.size === 'Unstitched' ? 'unstitched' : ''),
+        customMeasurements: item.customMeasurements || null,
         quantity: requestedQty,
         unitPrice: effectiveUnitPrice,
         originalPrice: product.basePrice,
-        sku: variant.sku || product.sku
+        sku: variant?.sku || product.sku
       });
     }
 
@@ -114,7 +114,7 @@ export const createOrder = async (req, res, next) => {
       {
         status: 'pending',
         title: 'Order Placed (Pending Confirmation)',
-        note: 'Thank you for choosing Vantero. Our concierge team is reviewing your order.',
+        note: 'Thank you for choosing Vaylora. Our concierge team is reviewing your order.',
         timestamp: new Date(),
         updatedBy: 'System'
       }
@@ -122,6 +122,7 @@ export const createOrder = async (req, res, next) => {
 
     const order = await Order.create({
       orderNumber,
+      user: userId,
       customer: userId,
       isGuest,
       guestInfo: isGuest ? {
@@ -197,7 +198,9 @@ export const createOrder = async (req, res, next) => {
 
 export const getMyOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find({ customer: req.user._id })
+    const orders = await Order.find({
+      $or: [{ customer: req.user._id }, { user: req.user._id }]
+    })
       .sort({ createdAt: -1 })
       .populate('items.product', 'title slug images')
       .populate('returnRequest');

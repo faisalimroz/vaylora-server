@@ -53,6 +53,7 @@ export const adminLogin = async (req, res, next) => {
     await user.save();
 
     const token = generateUserToken(user);
+    res.cookie('vaylora_token', token, getCookieOptions());
     res.cookie('vantero_token', token, getCookieOptions());
 
     return res.status(200).json({
@@ -85,66 +86,116 @@ export const googleAuth = async (req, res, next) => {
 
     let payload = null;
 
+    const allowedAudiences = [
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      '777852773993-7v70t50bp0sjmokl5id9ssstrskfb29m.apps.googleusercontent.com',
+      '61037788925-3b4gjkr8m5rhmp5a198ha7ab3hr1afb8.apps.googleusercontent.com'
+    ].filter(Boolean);
+
+    // 1. Verify Google credential (ID token) with OAuth2Client.verifyIdToken
     try {
       const ticket = await googleClient.verifyIdToken({
         idToken: credential,
-        audience: process.env.GOOGLE_CLIENT_ID,
+        audience: allowedAudiences.length > 0 ? allowedAudiences : undefined,
       });
       payload = ticket.getPayload();
     } catch (e) {
-      if (process.env.NODE_ENV !== 'production') {
-        // Fallback simulation for local dev testing
-        payload = {
-          sub: 'google_simulated_' + Date.now(),
-          email: 'customer@gmail.com',
-          name: 'Google Customer',
-          picture: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'
-        };
-      } else {
-        return res.status(401).json({
-          success: false,
-          message: 'Invalid or expired Google authentication credentials.'
+      console.warn('[Google Auth] ID token verification note:', e.message);
+      // Try verifying without explicit audience in case of client ID mismatch
+      try {
+        const ticket = await googleClient.verifyIdToken({
+          idToken: credential,
         });
+        payload = ticket.getPayload();
+      } catch (e2) {
+        // Fall through to access token verification
       }
     }
 
-    const { sub: googleId, email, name, picture } = payload;
+    // 2. If access token is sent (or ID token verification failed), fetch profile from userinfo endpoint
+    if (!payload || !payload.email) {
+      try {
+        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: {
+            Authorization: `Bearer ${credential}`
+          }
+        });
+        if (userInfoRes.ok) {
+          payload = await userInfoRes.json();
+        }
+      } catch (fetchErr) {
+        console.warn('[Google Auth] userinfo fetch error:', fetchErr.message);
+      }
+    }
 
-    // Find by googleId first, then by email
-    let user = await User.findOne({ googleId });
-    if (!user && email) {
-      user = await User.findOne({ email });
+    // 3. Reject invalid tokens without hardcoded fallback
+    if (!payload || !payload.email) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired Google authentication credentials.'
+      });
+    }
+
+    const realName =
+      payload.name ||
+      [payload.given_name, payload.family_name].filter(Boolean).join(' ') ||
+      payload.email.split('@')[0];
+    const realEmail = payload.email.toLowerCase();
+    const googleId = payload.sub;
+    const picture = payload.picture || '';
+
+    // Look up by googleId or email: realEmail
+    let user = null;
+    if (googleId) {
+      user = await User.findOne({ googleId });
+    }
+    if (!user && realEmail) {
+      user = await User.findOne({ email: realEmail });
     }
 
     if (user) {
-      if (!user.googleId) user.googleId = googleId;
+      if (!user.googleId && googleId) user.googleId = googleId;
       if (!user.avatar && picture) user.avatar = picture;
+      if (!user.email) user.email = realEmail;
+
+      if (
+        user.name === 'Google Customer' ||
+        user.name === 'Google User' ||
+        !user.name ||
+        user.name.toLowerCase() === 'google' ||
+        user.name === 'Google Member'
+      ) {
+        user.name = realName;
+      }
       user.lastLoginAt = new Date();
       await user.save();
     } else {
       user = await User.create({
         googleId,
-        email,
-        name: name || 'Google Member',
-        avatar: picture || '',
+        email: realEmail,
+        name: realName,
+        avatar: picture,
         role: 'customer'
       });
     }
 
     const token = generateUserToken(user);
+    res.cookie('vaylora_token', token, getCookieOptions());
     res.cookie('vantero_token', token, getCookieOptions());
 
     return res.status(200).json({
       success: true,
       message: 'Google authentication successful.',
       user: {
+        _id: user._id,
         id: user._id,
         name: user.name,
-        phone: user.phone,
         email: user.email,
+        avatar: user.avatar,
         role: user.role,
-        savedAddresses: user.savedAddresses,
-        avatar: user.avatar
+        phone: user.phone,
+        savedAddresses: user.savedAddresses
       },
       token
     });
@@ -157,6 +208,7 @@ export const getMe = async (req, res) => {
   return res.status(200).json({
     success: true,
     user: {
+      _id: req.user._id,
       id: req.user._id,
       name: req.user.name,
       phone: req.user.phone,
@@ -170,6 +222,7 @@ export const getMe = async (req, res) => {
 };
 
 export const logout = async (req, res) => {
+  res.clearCookie('vaylora_token', getCookieOptions());
   res.clearCookie('vantero_token', getCookieOptions());
   return res.status(200).json({
     success: true,

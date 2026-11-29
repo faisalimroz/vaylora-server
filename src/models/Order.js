@@ -10,6 +10,15 @@ const orderItemSchema = new mongoose.Schema({
   image: { type: String, required: true },
   size: { type: String, required: true },
   color: { type: String, default: '' },
+  tailoringOption: {
+    type: String,
+    enum: ['unstitched', 'stitched', 'none', ''],
+    default: ''
+  },
+  customMeasurements: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
   quantity: { type: Number, required: true, min: 1 },
   unitPrice: { type: Number, required: true }, // computed price at time of order
   originalPrice: { type: Number, required: true }, // base price
@@ -35,6 +44,13 @@ const orderSchema = new mongoose.Schema({
     unique: true,
     index: true,
     trim: true
+  },
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: false,
+    default: null,
+    index: true
   },
   customer: {
     type: mongoose.Schema.Types.ObjectId,
@@ -140,6 +156,7 @@ const orderSchema = new mongoose.Schema({
 });
 
 // Compound indexes
+orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ customer: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 });
 

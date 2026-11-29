@@ -6,11 +6,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+export const PUBLIC_UPLOADS_ROOT = path.resolve(__dirname, '../../public/uploads');
 
-// Ensure base upload directory exists
-if (!fs.existsSync(UPLOADS_ROOT)) {
-  fs.mkdirSync(UPLOADS_ROOT, { recursive: true });
-}
+// Ensure base upload directories exist
+[UPLOADS_ROOT, PUBLIC_UPLOADS_ROOT].forEach((dir) => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+});
 
 /**
  * Safely delete a local file by relative path or URL
@@ -22,10 +25,10 @@ export const deleteLocalFile = async (fileIdentifier) => {
 
   // Ignore external remote URLs (e.g. Unsplash seed images)
   if (fileIdentifier.startsWith('http://') || fileIdentifier.startsWith('https://')) {
-    // If it's a URL pointing to localhost/uploads, extract the pathname
+    // If it's a URL pointing to localhost/uploads or /public/uploads, extract the pathname
     try {
       const parsed = new URL(fileIdentifier);
-      if (parsed.pathname.startsWith('/uploads/')) {
+      if (parsed.pathname.startsWith('/uploads/') || parsed.pathname.startsWith('/public/uploads/') || parsed.pathname.startsWith('/upload/')) {
         fileIdentifier = parsed.pathname;
       } else {
         return false;
@@ -36,27 +39,36 @@ export const deleteLocalFile = async (fileIdentifier) => {
   }
 
   try {
-    // Strip leading "/uploads/" or "uploads/"
+    // Strip leading "/public/uploads/", "public/uploads/", "/uploads/", "uploads/", "/upload/", "upload/"
     let relative = fileIdentifier.trim();
-    if (relative.startsWith('/uploads/')) {
+    if (relative.startsWith('/public/uploads/')) {
+      relative = relative.replace('/public/uploads/', '');
+    } else if (relative.startsWith('public/uploads/')) {
+      relative = relative.replace('public/uploads/', '');
+    } else if (relative.startsWith('/uploads/')) {
       relative = relative.replace('/uploads/', '');
     } else if (relative.startsWith('uploads/')) {
       relative = relative.replace('uploads/', '');
+    } else if (relative.startsWith('/upload/')) {
+      relative = relative.replace('/upload/', '');
+    } else if (relative.startsWith('upload/')) {
+      relative = relative.replace('upload/', '');
     }
 
-    const targetPath = path.resolve(UPLOADS_ROOT, relative);
+    const pathsToCheck = [
+      path.resolve(UPLOADS_ROOT, relative),
+      path.resolve(PUBLIC_UPLOADS_ROOT, relative)
+    ];
 
-    // Strict path traversal check: targetPath must be inside UPLOADS_ROOT
-    if (!targetPath.startsWith(UPLOADS_ROOT)) {
-      console.warn(`[Security Alert] Potential path traversal blocked: ${fileIdentifier}`);
-      return false;
+    let deleted = false;
+    for (const targetPath of pathsToCheck) {
+      if (fs.existsSync(targetPath)) {
+        await fs.promises.unlink(targetPath);
+        console.log(`[Storage] Deleted local file: ${targetPath}`);
+        deleted = true;
+      }
     }
-
-    if (fs.existsSync(targetPath)) {
-      await fs.promises.unlink(targetPath);
-      console.log(`[Storage] Deleted local file: ${targetPath}`);
-      return true;
-    }
+    return deleted;
   } catch (err) {
     console.warn(`[Storage] Failed to delete file ${fileIdentifier}:`, err.message);
   }

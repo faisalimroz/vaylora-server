@@ -127,7 +127,7 @@ export const createBlog = async (req, res, next) => {
       excerpt: excerpt ? excerpt.trim() : '',
       content,
       coverImage: coverImage || '',
-      author: author || 'Vantero Editorial',
+      author: author || 'Vaylora Editorial',
       tags: Array.isArray(tags) ? tags : typeof tags === 'string' ? tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
       metaTitle: metaTitle || '',
       metaDescription: metaDescription || '',

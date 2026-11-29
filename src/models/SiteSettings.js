@@ -2,11 +2,11 @@ import mongoose from 'mongoose';
 
 export const DEFAULT_NAV_MENUS = [
   { label: 'Blogs', href: '/blogs', order: 1, isActive: true },
-  { label: 'Sneakers', href: '/shop?category=sneakers', order: 2, isActive: true },
-  { label: 'Clothing', href: '/shop?category=clothing', order: 3, isActive: true },
-  { label: 'Fragrance', href: '/shop?category=fragrance', order: 4, isActive: true },
-  { label: 'Lifestyle', href: '/shop?category=lifestyle', order: 5, isActive: true },
-  { label: 'The Boys Edit', href: '/shop?category=the-boys-edit', order: 6, isActive: true }
+  { label: 'Sarees', href: '/shop?category=sarees', order: 2, isActive: true },
+  { label: 'Clothes', href: '/shop?category=clothes', order: 3, isActive: true },
+  { label: 'New In', href: '/shop?sort=newest', order: 4, isActive: true },
+  { label: 'Shoes', href: '/shop?category=shoes', order: 5, isActive: true },
+  { label: 'Unstiched', href: '/shop?category=unstiched', order: 6, isActive: true }
 ];
 
 const navMenuItemSchema = new mongoose.Schema({
@@ -74,7 +74,7 @@ siteSettingsSchema.statics.getSingleton = async function() {
       freeDeliveryMessage: 'Add ৳5,000 more for Free Delivery in Dhaka',
       navMenus: DEFAULT_NAV_MENUS
     });
-  } else if (!settings.navMenus || settings.navMenus.length === 0) {
+  } else if (!settings.navMenus || settings.navMenus.length === 0 || settings.navMenus.some(m => m.label === 'Sneakers' || m.label === 'The Boys Edit')) {
     settings.navMenus = DEFAULT_NAV_MENUS;
     await settings.save();
   }

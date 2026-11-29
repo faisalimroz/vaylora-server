@@ -33,6 +33,7 @@ export const getCatalogProducts = async (req, res, next) => {
       discountOnly,
       discounted,
       sale,
+      onSale,
       inStock,
       sort,
       q,
@@ -87,7 +88,10 @@ export const getCatalogProducts = async (req, res, next) => {
       discounted === true ||
       sale === 'true' ||
       sale === true ||
+      onSale === 'true' ||
+      onSale === true ||
       req.query.discounted === 'true' ||
+      req.query.onSale === 'true' ||
       req.query.sale === 'true';
 
     if (isDiscountFilter) {

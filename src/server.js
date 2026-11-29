@@ -8,14 +8,14 @@ const startServer = async () => {
     await connectDB();
     app.listen(PORT, () => {
       console.log(`\n=================================================`);
-      console.log(` Vantero Server running on http://localhost:${PORT}`);
+      console.log(` Vaylora Server running on http://localhost:${PORT}`);
       console.log(` Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(` Client URL: ${process.env.CLIENT_URL || 'http://localhost:3000'}`);
       console.log(`=================================================\n`);
 
     });
   } catch (error) {
-    console.error('Failed to start Vantero Server:', error.message);
+    console.error('Failed to start Vaylora Server:', error.message);
     process.exit(1);
   }
 };

@@ -26,7 +26,7 @@ export const seedDatabase = async () => {
 
     // 1. Seed Admin User
     const adminPhone = process.env.ADMIN_INITIAL_PHONE || '8801700000000';
-    const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@vantero.com';
+    const adminEmail = process.env.ADMIN_INITIAL_EMAIL || 'admin@vaylora.com';
     const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || 'Admin@123456';
 
     const salt = await bcrypt.genSalt(10);
@@ -35,14 +35,14 @@ export const seedDatabase = async () => {
     await User.findOneAndUpdate(
       { email: adminEmail },
       {
-        name: 'Vantero Super Admin',
+        name: 'Vaylora Super Admin',
         phone: adminPhone,
         email: adminEmail,
         password: hashedPassword,
         role: 'admin',
         savedAddresses: [
           {
-            recipientName: 'Vantero Headquarters',
+            recipientName: 'Vaylora Headquarters',
             phone: adminPhone,
             streetAddress: 'House 42, Road 11, Block D, Banani',
             city: 'Dhaka',
@@ -62,6 +62,74 @@ export const seedDatabase = async () => {
     await SubCategory.deleteMany({});
 
     const categoriesData = [
+      {
+        name: 'Sarees',
+        slug: 'sarees',
+        description: 'Traditional Dhakai Jamdani, pure silk, royal katan, and organza sarees handcrafted by master artisans.',
+        featured: true,
+        displayOrder: 1,
+        image: {
+          url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1000',
+          publicId: 'seed/categories/sarees'
+        },
+        subCategories: [
+          { name: 'Dhakai Jamdani', slug: 'dhakai-jamdani', description: 'Hand-loomed cotton and silk Jamdani' },
+          { name: 'Pure Silk Sarees', slug: 'pure-silk', description: 'Lustrous mulberry and raw silks' },
+          { name: 'Katan & Banarasi', slug: 'katan-banarasi', description: 'Intricate zari work bridal heirlooms' },
+          { name: 'Organza & Chiffon', slug: 'organza-chiffon', description: 'Featherlight festive drapes' }
+        ]
+      },
+      {
+        name: 'Clothes',
+        slug: 'clothes',
+        description: 'Contemporary ready-to-wear kurtis, tailored festive dresses, and embroidered luxury co-ords.',
+        featured: true,
+        displayOrder: 2,
+        image: {
+          url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=1000',
+          publicId: 'seed/categories/clothes'
+        },
+        subCategories: [
+          { name: 'Embroidered Kurtis', slug: 'kurtis', description: 'Intricate needlework and zari accents' },
+          { name: 'Festive Co-ords', slug: 'co-ords', description: 'Tailored 2-piece luxury ensembles' },
+          { name: 'Maxi & Anarkali', slug: 'anarkali-maxi', description: 'Flowing silhouettes for celebrations' },
+          { name: 'Tops & Trousers', slug: 'tops-trousers', description: 'Versatile contemporary separates' }
+        ]
+      },
+      {
+        name: 'Shoes',
+        slug: 'shoes',
+        description: 'Artisanal juttis, embellished velvet khussas, and handcrafted heels made for festive comfort.',
+        featured: true,
+        displayOrder: 3,
+        image: {
+          url: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&q=80&w=1000',
+          publicId: 'seed/categories/shoes'
+        },
+        subCategories: [
+          { name: 'Embellished Khussa', slug: 'khussa', description: 'Zari and bead-embossed traditional khussa' },
+          { name: 'Handcrafted Juttis', slug: 'juttis', description: 'Cushioned leather soles with mirrorwork' },
+          { name: 'Festive Heels & Sandals', slug: 'heels-sandals', description: 'Block heels and elegant strap sandals' },
+          { name: 'Mules & Flats', slug: 'mules-flats', description: 'Effortless slip-on everyday luxury' }
+        ]
+      },
+      {
+        name: 'Unstiched',
+        slug: 'unstiched',
+        description: 'Luxury 3-piece unstitched lawn, chiffon, and cotton suits with custom master-tailoring option.',
+        featured: true,
+        displayOrder: 4,
+        image: {
+          url: 'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&q=80&w=1000',
+          publicId: 'seed/categories/unstiched'
+        },
+        subCategories: [
+          { name: '3-Piece Festive Lawn', slug: 'festive-lawn', description: 'Embroidered shirt, dupatta, and trouser' },
+          { name: 'Chiffon & Organza Suits', slug: 'chiffon-luxury', description: 'Evening celebration unstitched sets' },
+          { name: 'Cotton & Cambric Daily', slug: 'cotton-daily', description: 'Breathable daytime luxury unstitched' },
+          { name: 'Bespoke Custom Stitching', slug: 'custom-stitching', description: 'Cut and tailored to your exact measurements' }
+        ]
+      },
       {
         name: 'Footwear & Sneakers',
         slug: 'sneakers',
@@ -168,6 +236,203 @@ export const seedDatabase = async () => {
     await Product.deleteMany({});
 
     const productsData = [
+      {
+        title: 'Aura Embroidered Lawn 3-Piece Suit',
+        slug: 'aura-embroidered-lawn-3-piece-suit',
+        sku: 'VSL5-11',
+        category: categoryMap['unstiched'] || categoryMap['clothing'],
+        subCategory: subCategoryMap['festive-lawn'],
+        basePrice: 10000,
+        discount: {
+          discountType: 'percentage',
+          discountValue: 15, // -15%
+          discountStart: new Date(Date.now() - 86400000),
+          discountEnd: new Date(Date.now() + 30 * 86400000)
+        },
+        isFeatured: true,
+        salesCount: 120,
+        description: 'Luxury 3-piece unstitched festive lawn featuring a heavily embroidered organza neckline, digital printed pure silk dupatta, and dyed cambric cotton trouser. Optional bespoke custom tailoring available.',
+        details: [
+          'Embroidered Lawn Shirt (3.0m)',
+          'Digital Printed Pure Silk Dupatta (2.5m)',
+          'Dyed Cambric Cotton Trouser (2.5m)',
+          'Embroidered Organza Border & Neckline Patches',
+          'Cash on Delivery nationwide with 7-day exchange guarantee'
+        ],
+        tags: ['Unstitched', 'Festive Lawn', 'Eid Drop', 'Best Seller', 'Bespoke Tailoring'],
+        media: [
+          {
+            url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 0,
+            publicId: 'seed/products/aura-lawn-1'
+          },
+          {
+            url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 1,
+            publicId: 'seed/products/aura-lawn-2'
+          }
+        ],
+        variants: [
+          { size: 'Free Size', color: 'Dusty Rose', sku: 'VSL5-11-ROSE', stock: 25 },
+          { size: 'XS', color: 'Dusty Rose', sku: 'VSL5-11-XS', stock: 15 },
+          { size: 'S', color: 'Dusty Rose', sku: 'VSL5-11-S', stock: 20 },
+          { size: 'M', color: 'Dusty Rose', sku: 'VSL5-11-M', stock: 30 },
+          { size: 'L', color: 'Dusty Rose', sku: 'VSL5-11-L', stock: 18 },
+          { size: 'XL', color: 'Dusty Rose', sku: 'VSL5-11-XL', stock: 12 }
+        ]
+      },
+      {
+        title: 'Dhakai Jamdani Handloom Saree',
+        slug: 'dhakai-jamdani-handloom-saree',
+        sku: 'VSD-01',
+        category: categoryMap['sarees'] || categoryMap['clothing'],
+        subCategory: subCategoryMap['dhakai-jamdani'],
+        basePrice: 19000,
+        discount: {
+          discountType: 'flat',
+          discountValue: 2500, // ৳2,500 OFF
+          discountStart: new Date(Date.now() - 86400000),
+          discountEnd: new Date(Date.now() + 30 * 86400000)
+        },
+        isFeatured: true,
+        salesCount: 95,
+        description: 'Master artisan hand-loomed authentic Dhakai Jamdani saree with intricate floral jaal motifs woven with fine count cotton and metallic gold zari threads.',
+        details: [
+          'Handloom 84-count fine cotton with pure zari weft',
+          'Length: 5.5 meters with running unstitched blouse piece (0.8m)',
+          'Sheer, breathable texture ideal for celebratory evenings',
+          'Preserved with archival butter paper in signature Vaylora wooden keepsake box'
+        ],
+        tags: ['Sarees', 'Jamdani', 'Heritage', 'Handloom', 'Silk'],
+        media: [
+          {
+            url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 0,
+            publicId: 'seed/products/jamdani-1'
+          },
+          {
+            url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 1,
+            publicId: 'seed/products/jamdani-2'
+          }
+        ],
+        variants: [
+          { size: 'Free Size', color: 'Ivory / Gold', sku: 'VSD-01-IVORY', stock: 18 }
+        ]
+      },
+      {
+        title: 'Crimson Royal Katan Silk Saree',
+        slug: 'crimson-royal-katan-silk-saree',
+        sku: 'VSK-04',
+        category: categoryMap['sarees'] || categoryMap['clothing'],
+        subCategory: subCategoryMap['katan-banarasi'],
+        basePrice: 24000,
+        discount: {
+          discountType: 'none',
+          discountValue: 0
+        },
+        isFeatured: true,
+        salesCount: 62,
+        description: 'Heirloom-grade crimson pure katan silk saree adorned with dense meenakari border work and regal kadwa motifs.',
+        details: [
+          '100% Pure Mulberry Katan Silk',
+          'Heavy pallu with antique gold zari weaving',
+          'Includes matching brocade unstitched blouse piece (1.0m)'
+        ],
+        tags: ['Sarees', 'Katan', 'Silk', 'Bridal', 'Luxury'],
+        media: [
+          {
+            url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 0,
+            publicId: 'seed/products/katan-1'
+          }
+        ],
+        variants: [
+          { size: 'Free Size', color: 'Crimson Gold', sku: 'VSK-04-RED', stock: 12 }
+        ]
+      },
+      {
+        title: 'Noor Hand-Embroidered Festive Kurti',
+        slug: 'noor-hand-embroidered-festive-kurti',
+        sku: 'VCK-09',
+        category: categoryMap['clothes'] || categoryMap['clothing'],
+        subCategory: subCategoryMap['kurtis'],
+        basePrice: 6000,
+        discount: {
+          discountType: 'percentage',
+          discountValue: 20, // -20%
+          discountStart: new Date(Date.now() - 86400000),
+          discountEnd: new Date(Date.now() + 30 * 86400000)
+        },
+        isFeatured: true,
+        salesCount: 78,
+        description: 'Straight-cut cotton silk kurti accentuated with delicate mirrorwork on the placket and side slits.',
+        details: [
+          'Fabric: Chanderi Cotton Silk',
+          'Intricate thread embroidery with genuine mirror accents',
+          'Breathable cotton mulmul lining'
+        ],
+        tags: ['Clothes', 'Kurtis', 'Festive', 'Pret'],
+        media: [
+          {
+            url: 'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 0,
+            publicId: 'seed/products/noor-kurti-1'
+          }
+        ],
+        variants: [
+          { size: 'XS', color: 'Sage Green', sku: 'VCK-09-XS', stock: 8 },
+          { size: 'S', color: 'Sage Green', sku: 'VCK-09-S', stock: 15 },
+          { size: 'M', color: 'Sage Green', sku: 'VCK-09-M', stock: 20 },
+          { size: 'L', color: 'Sage Green', sku: 'VCK-09-L', stock: 12 },
+          { size: 'XL', color: 'Sage Green', sku: 'VCK-09-XL', stock: 6 }
+        ]
+      },
+      {
+        title: 'Zari Embroidered Bridal Khussa',
+        slug: 'zari-embroidered-bridal-khussa',
+        sku: 'VSH-02',
+        category: categoryMap['shoes'] || categoryMap['sneakers'],
+        subCategory: subCategoryMap['khussa'],
+        basePrice: 4500,
+        discount: {
+          discountType: 'flat',
+          discountValue: 700, // ৳700 OFF
+          discountStart: new Date(Date.now() - 86400000),
+          discountEnd: new Date(Date.now() + 30 * 86400000)
+        },
+        isFeatured: true,
+        salesCount: 110,
+        description: 'Handcrafted genuine leather khussa with plush dual-cushion memory foam insole and metallic dabka work.',
+        details: [
+          'Supple vegetable-tanned genuine leather sole',
+          'Rich velvet upper with golden tilla and pearl embellishment',
+          'Padded back counter prevents heel chafing'
+        ],
+        tags: ['Shoes', 'Khussa', 'Handmade', 'Footwear'],
+        media: [
+          {
+            url: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&q=80&w=1200',
+            type: 'image',
+            order: 0,
+            publicId: 'seed/products/khussa-1'
+          }
+        ],
+        variants: [
+          { size: '36', color: 'Antique Gold', sku: 'VSH-02-36', stock: 10 },
+          { size: '37', color: 'Antique Gold', sku: 'VSH-02-37', stock: 15 },
+          { size: '38', color: 'Antique Gold', sku: 'VSH-02-38', stock: 20 },
+          { size: '39', color: 'Antique Gold', sku: 'VSH-02-39', stock: 18 },
+          { size: '40', color: 'Antique Gold', sku: 'VSH-02-40', stock: 12 },
+          { size: '41', color: 'Antique Gold', sku: 'VSH-02-41', stock: 8 }
+        ]
+      },
       {
         title: 'Court Low — Chalk / Gum',
         slug: 'court-low-chalk-gum',
@@ -546,16 +811,16 @@ export const seedDatabase = async () => {
       {
         sectionKey: 'hero',
         sectionName: 'Hero Showcase',
-        badgeText: 'New season · Autumn / Winter 2026',
-        title: 'Wear your identity.',
-        description: 'Authentic sneakers, shoes, clothing and fragrance for men and boys. Cash on delivery, 7-day exchanges.',
+        badgeText: 'New Season · Festive Edit 2026',
+        title: 'Elegance in Every Thread.',
+        description: 'Authentic 3-piece unstitched suits, handloom sarees, bespoke tailoring and artisanal footwear. Cash on delivery nationwide with 7-day exchanges.',
         ctaText: 'Shop the Collection',
         ctaLink: '/shop',
-        secondaryCtaText: 'Explore Lookbook',
-        secondaryCtaLink: '/look/wear-your-identity-aw26',
+        secondaryCtaText: 'Explore Sarees',
+        secondaryCtaLink: '/shop?category=sarees',
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=1800',
+            url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1800',
             publicId: 'hero/seed-hero-1.jpg',
             label: 'Desktop Hero Editorial'
           }
@@ -564,72 +829,72 @@ export const seedDatabase = async () => {
           slides: [
             {
               id: 'slide-1',
-              title: 'Wear your identity.',
-              subtitle: 'AUTUMN / WINTER 2026',
-              badgeText: 'New season · AW26 Capsule',
-              description: 'Handcrafted Italian leather sneakers, tailored overcoats, and niche extrait de parfum for men and boys. Cash on delivery nationwide.',
-              ctaText: 'Shop the Collection',
-              ctaLink: '/shop',
-              secondaryCtaText: 'Explore Lookbook',
-              secondaryCtaLink: '/look/wear-your-identity-aw26',
+              title: 'Elegance in Every Thread.',
+              subtitle: 'FESTIVE LAWN \'26',
+              badgeText: 'New Season · Festive Edit',
+              description: 'Embroidered 3-piece unstitched suits with bespoke master-tailoring and nationwide Cash on Delivery.',
+              ctaText: 'Shop Unstitched',
+              ctaLink: '/shop?category=unstiched',
+              secondaryCtaText: 'Explore Sarees',
+              secondaryCtaLink: '/shop?category=sarees',
               image: {
-                url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=1800',
+                url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1800',
                 publicId: 'hero/seed-hero-1.jpg',
-                alt: 'Vantero Autumn Winter 2026 Editorial'
+                alt: 'Vaylora Festive Lawn Editorial'
               },
               isActive: true,
               displayOrder: 1
             },
             {
               id: 'slide-2',
-              title: 'The Architectural Silhouette.',
-              subtitle: 'MENSWEAR TAILORING',
-              badgeText: 'Limited Atelier Edition',
-              description: 'Double-breasted wool overcoats and pleated trousers tailored for the modern Bangladeshi gentleman.',
-              ctaText: 'Discover Clothing',
-              ctaLink: '/shop?category=clothing',
-              secondaryCtaText: 'View Outerwear',
-              secondaryCtaLink: '/shop?category=clothing',
+              title: 'The Heritage Jamdani Saree.',
+              subtitle: 'HANDLOOM LUXURY',
+              badgeText: 'Artisanal Heritage',
+              description: 'Centuries of weaving artistry captured in sheer cotton-silk weaves crafted by master artisans in Dhaka.',
+              ctaText: 'Discover Sarees',
+              ctaLink: '/shop?category=sarees',
+              secondaryCtaText: 'View Collection',
+              secondaryCtaLink: '/shop?category=sarees',
               image: {
-                url: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&q=80&w=1800',
+                url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=1800',
                 publicId: 'hero/seed-hero-2.jpg',
-                alt: 'Tailored Luxury Menswear'
+                alt: 'Handloom Jamdani Saree'
               },
               isActive: true,
               displayOrder: 2
             },
             {
               id: 'slide-3',
-              title: 'Vulcanized Mastery.',
-              subtitle: 'FOOTWEAR SERIES',
-              badgeText: 'Bestseller · Court Low',
-              description: 'Italian calfskin low-tops designed with reinforced cushioning, durable rubber cupsoles, and hand-finished edges.',
-              ctaText: 'Shop Footwear',
-              ctaLink: '/shop?category=sneakers',
-              secondaryCtaText: 'Inspect Sizing',
-              secondaryCtaLink: '/shop?category=sneakers',
+              title: 'Sculpted Contemporary Pret.',
+              subtitle: 'READY-TO-WEAR',
+              badgeText: 'Bestseller · Co-ord Sets',
+              description: 'Tailored kurtis, embroidered co-ords, and festive dresses designed for effortless elegance.',
+              ctaText: 'Shop Clothes',
+              ctaLink: '/shop?category=clothes',
+              secondaryCtaText: 'New Arrivals',
+              secondaryCtaLink: '/shop?sort=newest',
               image: {
-                url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=1800',
+                url: 'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&q=80&w=1800',
                 publicId: 'hero/seed-hero-3.jpg',
-                alt: 'Handcrafted Luxury Sneakers'
+                alt: 'Contemporary Luxury Pret'
               },
               isActive: true,
               displayOrder: 3
             },
             {
               id: 'slide-4',
-              title: 'Nocturne Extrait de Parfum.',
-              subtitle: 'NICHE ARTISANAL FRAGRANCES',
-              badgeText: 'Pure Extrait · 35% Concentration',
-              description: 'Rare aged Cambodian oud, smoked birchwood, and dark amber blended for tropical evening longevity.',
-              ctaText: 'Explore Fragrances',
-              ctaLink: '/shop?category=fragrance',
-              secondaryCtaText: 'Olfactory Notes',
-              secondaryCtaLink: '/shop?category=fragrance',
+              title: 'Splendor in Every Step.',
+              subtitle: 'ARTISANAL FOOTWEAR',
+              badgeText: 'Handcrafted Khussa & Juttis',
+              description: 'Zari embroidery, plush cushioned soles, and celebratory footwear for festive occasions.',
+              ctaText: 'Shop Shoes',
+              ctaLink: '/shop?category=shoes',
+              secondaryCtaText: 'Inspect Sizing',
+              secondaryCtaLink: '/shop?category=shoes',
               image: {
-                url: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=1800',
+                url: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&q=80&w=1800',
                 publicId: 'hero/seed-hero-4.jpg',
-                alt: 'Nocturne Artisanal Extrait de Parfum'
+                alt: 'Handcrafted Embellished Shoes'
               },
               isActive: true,
               displayOrder: 4
@@ -1065,18 +1330,61 @@ export const seedDatabase = async () => {
       freeDeliveryMessage: 'Add ৳5,000 more for Free Delivery in Dhaka',
       navMenus: [
         { label: 'Blogs', href: '/blogs', order: 1, isActive: true },
-        { label: 'Sneakers', href: '/shop?category=sneakers', order: 2, isActive: true },
-        { label: 'Clothing', href: '/shop?category=clothing', order: 3, isActive: true },
-        { label: 'Fragrance', href: '/shop?category=fragrance', order: 4, isActive: true },
-        { label: 'Lifestyle', href: '/shop?category=lifestyle', order: 5, isActive: true },
-        { label: 'The Boys Edit', href: '/shop?category=the-boys-edit', order: 6, isActive: true }
+        { label: 'Sarees', href: '/shop?category=sarees', order: 2, isActive: true },
+        { label: 'Clothes', href: '/shop?category=clothes', order: 3, isActive: true },
+        { label: 'New In', href: '/shop?sort=newest', order: 4, isActive: true },
+        { label: 'Shoes', href: '/shop?category=shoes', order: 5, isActive: true },
+        { label: 'Unstiched', href: '/shop?category=unstiched', order: 6, isActive: true }
       ]
     });
     console.log('[Seed] Site delivery & shipping settings seeded.');
 
-    // 11. Seed Editorial Blogs (Vantero Journal)
+    // 11. Seed Editorial Blogs (Vaylora Journal)
     await Blog.deleteMany({});
     await Blog.create([
+      {
+        title: 'The Weaving of Dhakai Jamdani: Centuries of Heritage & Craft',
+        slug: 'weaving-of-dhakai-jamdani',
+        excerpt: 'An inside journey into the traditional pit looms of Narayanganj and the intricate supplementary weft weaving that gives Dhakai Jamdani its ethereal beauty.',
+        content: `Dhakai Jamdani is not simply a textile; it is an intangible cultural treasure woven into the history of Bengal. Recognized by UNESCO as an Intangible Cultural Heritage of Humanity, each Jamdani saree requires weeks—often months—of meticulous handloom craftsmanship.
+
+## 1. The Art of the Discontinuous Weft
+Unlike mechanical power looms that run continuous threads across the fabric width, authentic Jamdani employs the legendary "discontinuous weft" technique. Master weavers manipulate fine bamboo shuttles by hand, inserting individual opaque motifs onto a sheer, translucent base thread by thread.
+
+## 2. Fine Egyptian Cotton and Zari Luster
+At Vaylora, our Jamdani collections are crafted from 84-count fine cotton spun for lightweight breathability in tropical celebrations. Paired with metallic gold and antique silver zari, the motifs shimmer gently under evening chandeliers.
+
+## 3. Preserving an Artisan Legacy
+Every Vaylora Jamdani saree directly supports multi-generational weaver families along the Shitalakshya river basin, providing fair living wages and keeping this ancient geometric craft thriving.`,
+        coverImage: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=1200',
+        author: 'Vaylora Editorial',
+        tags: ['Sarees', 'Jamdani', 'Handloom', 'Heritage'],
+        metaTitle: 'The Weaving of Dhakai Jamdani | Vaylora Bangladesh',
+        metaDescription: 'Discover the heritage, weaving techniques, and artisanal care behind authentic Dhakai Jamdani sarees.',
+        isPublished: true,
+        views: 284,
+        publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+      },
+      {
+        title: 'From Unstitched Fabric to Flawless Drape: The Custom Tailoring Guide',
+        slug: 'from-unstitched-fabric-to-flawless-drape',
+        excerpt: 'How Vaylora’s master tailors transform 3-piece unstitched festive lawn into sculpted silhouettes customized to your exact dimensions.',
+        content: `Choosing unstitched fabric gives you the ultimate luxury: an ensemble made uniquely for your silhouette.
+
+## 1. Precision Measurement Protocol
+Standard off-the-rack sizing often forces compromises across bust, waist, and sleeve lengths. With Vaylora's custom tailoring option, our master artisans craft garments following individual body measurements, ensuring the neckline embroidery aligns symmetrically and trouser cuffs break cleanly.
+
+## 2. Premium Interlining and Piping
+Every seam is reinforced with featherlight interlining, French seams, and hand-finished organza borders to preserve the garment's crisp architecture across multiple festive seasons.`,
+        coverImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&q=80&w=1200',
+        author: 'Vaylora Master Tailor Atelier',
+        tags: ['Tailoring', 'Unstitched', 'Lawn', 'Fit Guide'],
+        metaTitle: 'Bespoke Custom Tailoring Guide | Vaylora Bangladesh',
+        metaDescription: 'Learn how Vaylora transforms unstitched lawn into bespoke festive attire.',
+        isPublished: true,
+        views: 195,
+        publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)
+      },
       {
         title: 'The Anatomy of Italian Calfskin Sneakers: Heritage, Stitches & Margom Soles',
         slug: 'anatomy-of-italian-calfskin-sneakers',

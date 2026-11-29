@@ -25,11 +25,15 @@ import faqRoutes from './routes/faqRoutes.js';
 
 import { generalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { UPLOADS_ROOT } from './utils/fileStorage.js';
+import { UPLOADS_ROOT, PUBLIC_UPLOADS_ROOT } from './utils/fileStorage.js';
 
 dotenv.config();
 
 const app = express();
+
+// Trust reverse proxy (Nginx, Cloudflare, load balancers) so express-rate-limit
+// and req.ip correctly evaluate X-Forwarded-For headers without validation errors
+app.set('trust proxy', 1);
 
 // Security headers
 app.use(helmet({
@@ -62,16 +66,23 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
-// Static serving for local image and video uploads
+// Static serving for local image and video uploads (public / upload folder)
 app.use('/uploads', express.static(UPLOADS_ROOT));
+app.use('/uploads', express.static(PUBLIC_UPLOADS_ROOT));
+app.use('/public/uploads', express.static(PUBLIC_UPLOADS_ROOT));
+app.use('/public/uploads', express.static(UPLOADS_ROOT));
+app.use('/upload', express.static(UPLOADS_ROOT));
+app.use('/upload', express.static(PUBLIC_UPLOADS_ROOT));
 
-// Cross-folder fallback to prevent 404s for records created across alternative subfolders (e.g. returns <-> misc)
-app.use('/uploads/:folder/:filename', (req, res, next) => {
+// Cross-folder fallback to prevent 404s for records created across alternative subfolders
+app.use(['/uploads/:folder/:filename', '/public/uploads/:folder/:filename', '/upload/:folder/:filename'], (req, res, next) => {
   const { folder, filename } = req.params;
   const candidateFolders = ['returns', 'misc', 'products', 'categories', 'hero', 'shop-the-look', 'cms'];
-  for (const alt of candidateFolders) {
-    if (alt !== folder) {
-      const candidatePath = path.join(UPLOADS_ROOT, alt, filename);
+  const roots = [PUBLIC_UPLOADS_ROOT, UPLOADS_ROOT];
+
+  for (const root of roots) {
+    for (const alt of candidateFolders) {
+      const candidatePath = path.join(root, alt, filename);
       if (fs.existsSync(candidatePath)) {
         return res.sendFile(candidatePath);
       }
@@ -88,7 +99,7 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    service: 'Vantero Luxury E-Commerce API',
+    service: 'Vaylora Luxury E-Commerce API',
     version: '1.0.0'
   });
 });
