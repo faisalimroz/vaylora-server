@@ -838,7 +838,7 @@ export const seedDatabase = async () => {
           title: 'Order Confirmed',
           note: 'Phone verification completed with customer.',
           timestamp: new Date(Date.now() - 24 * 3600000),
-          updatedBy: 'Vantero Concierge'
+          updatedBy: 'Vantero'
         },
         {
           status: 'processing',
@@ -925,7 +925,7 @@ export const seedDatabase = async () => {
           title: 'Order Confirmed',
           note: 'Phone confirmation received.',
           timestamp: new Date(Date.now() - 4 * 86400000),
-          updatedBy: 'Vantero Concierge'
+          updatedBy: 'Vantero'
         },
         {
           status: 'shipped',
@@ -1062,7 +1062,15 @@ export const seedDatabase = async () => {
       freeDeliveryThreshold: 5000,
       insideDhakaCharge: 100,
       outsideDhakaCharge: 150,
-      freeDeliveryMessage: 'Add ৳5,000 more for Free Delivery in Dhaka'
+      freeDeliveryMessage: 'Add ৳5,000 more for Free Delivery in Dhaka',
+      navMenus: [
+        { label: 'Blogs', href: '/blogs', order: 1, isActive: true },
+        { label: 'Sneakers', href: '/shop?category=sneakers', order: 2, isActive: true },
+        { label: 'Clothing', href: '/shop?category=clothing', order: 3, isActive: true },
+        { label: 'Fragrance', href: '/shop?category=fragrance', order: 4, isActive: true },
+        { label: 'Lifestyle', href: '/shop?category=lifestyle', order: 5, isActive: true },
+        { label: 'The Boys Edit', href: '/shop?category=the-boys-edit', order: 6, isActive: true }
+      ]
     });
     console.log('[Seed] Site delivery & shipping settings seeded.');
 

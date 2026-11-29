@@ -18,7 +18,8 @@ export const updateSettings = async (req, res, next) => {
       freeDeliveryThreshold,
       insideDhakaCharge,
       outsideDhakaCharge,
-      freeDeliveryMessage
+      freeDeliveryMessage,
+      navMenus
     } = req.body;
 
     const settings = await SiteSettings.getSingleton();
@@ -34,6 +35,20 @@ export const updateSettings = async (req, res, next) => {
     }
     if (freeDeliveryMessage !== undefined) {
       settings.freeDeliveryMessage = String(freeDeliveryMessage).trim();
+    }
+    if (navMenus !== undefined && Array.isArray(navMenus)) {
+      if (navMenus.length > 6) {
+        return res.status(400).json({
+          success: false,
+          message: 'Maximum 6 navbar menu items are allowed'
+        });
+      }
+      settings.navMenus = navMenus.map((item, index) => ({
+        label: String(item.label || '').trim(),
+        href: String(item.href || '').trim(),
+        order: typeof item.order === 'number' ? item.order : index + 1,
+        isActive: item.isActive !== false
+      }));
     }
 
     await settings.save();

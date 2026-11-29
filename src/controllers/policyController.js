@@ -24,7 +24,7 @@ Vantero provides an official 100% Cash on Delivery guarantee across all 64 distr
 ### 5. Mandatory Account Security & Anti-Fraud
 To prevent order collisions and protect logistical routes:
 - Ordering requires an authenticated customer profile (verified via Google Authentication).
-- Vantero concierges may place an automated verification call prior to dispatch for high-value outerwear or bespoke footwear pieces.
+- Vanteros may place an automated verification call prior to dispatch for high-value outerwear or bespoke footwear pieces.
 - Vantero reserves the right to cancel orders originating from invalid numbers or blacklisted addresses.
 
 ### 6. Intellectual Property

@@ -31,6 +31,8 @@ export const getCatalogProducts = async (req, res, next) => {
       size,
       color,
       discountOnly,
+      discounted,
+      sale,
       inStock,
       sort,
       q,
@@ -77,8 +79,18 @@ export const getCatalogProducts = async (req, res, next) => {
       filter['variants.color'] = new RegExp(color.trim(), 'i');
     }
 
-    // Discount only filter
-    if (discountOnly === 'true' || discountOnly === true) {
+    // Discounted / Sale filter
+    const isDiscountFilter =
+      discountOnly === 'true' ||
+      discountOnly === true ||
+      discounted === 'true' ||
+      discounted === true ||
+      sale === 'true' ||
+      sale === true ||
+      req.query.discounted === 'true' ||
+      req.query.sale === 'true';
+
+    if (isDiscountFilter) {
       filter['discount.discountType'] = { $in: ['percentage', 'flat'] };
       filter['discount.discountValue'] = { $gt: 0 };
     }
