@@ -1005,15 +1005,7 @@ export const seedDatabase = async () => {
         isActive: true,
         displayOrder: 8
       },
-      {
-        sectionKey: 'newsletter',
-        sectionName: 'VIP Private Access Newsletter',
-        title: 'Join the Inner Circle',
-        subtitle: 'Receive private drop invitations, editorial features, and concierge fittings.',
-        ctaText: 'Subscribe',
-        isActive: true,
-        displayOrder: 9
-      },
+    
       {
         sectionKey: 'footer',
         sectionName: 'Global Footer Content',
