@@ -63,6 +63,10 @@ export const updateSectionByKey = async (req, res, next) => {
       Object.assign(section, updateData);
     }
 
+    if (updateData.contentData !== undefined) {
+      section.markModified('contentData');
+    }
+
     await section.save();
 
     return res.status(200).json({
